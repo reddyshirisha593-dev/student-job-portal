@@ -1,0 +1,189 @@
+
+import java.util.ArrayList;
+import java.util.Scanner;
+
+class Job {
+    int id;
+    String title;
+    String company;
+    String type;
+
+    Job(int id, String title, String company, String type) {
+        this.id = id;
+        this.title = title;
+        this.company = company;
+        this.type = type;
+    }
+
+    void display() {
+        System.out.println("Job ID: " + id);
+        System.out.println("Role: " + title);
+        System.out.println("Company: " + company);
+        System.out.println("Type: " + type);
+        System.out.println("-------------------------");
+    }
+}
+
+class JobApplication {
+    String studentName;
+    int jobId;
+
+    JobApplication(String studentName, int jobId) {
+        this.studentName = studentName;
+        this.jobId = jobId;
+    }
+}
+
+public class StudentJobPortal {
+    static Scanner sc = new Scanner(System.in);
+    static ArrayList<Job> jobs = new ArrayList<>();
+    static ArrayList<JobApplication> applications =
+            new ArrayList<>();
+
+    static int nextJobId = 1;
+
+    public static void main(String[] args) {
+        // Sample jobs
+        jobs.add(new Job(nextJobId++, "Java Developer",
+                "ABC Technologies", "Full-time"));
+        jobs.add(new Job(nextJobId++, "Web Developer",
+                "XYZ Solutions", "Internship"));
+        jobs.add(new Job(nextJobId++, "Data Analyst",
+                "Tech Innovations", "Full-time"));
+
+        int choice;
+
+        do {
+            System.out.println("\n=== STUDENT JOB PORTAL ===");
+            System.out.println("1. View All Jobs");
+            System.out.println("2. Search Jobs");
+            System.out.println("3. Apply for a Job");
+            System.out.println("4. View My Applications");
+            System.out.println("5. Exit");
+            System.out.print("Enter choice: ");
+
+            if (!sc.hasNextInt()) {
+                System.out.println("Enter a valid number.");
+                sc.nextLine();
+                continue;
+            }
+
+            choice = sc.nextInt();
+            sc.nextLine();
+
+            switch (choice) {
+                case 1:
+                    viewJobs();
+                    break;
+                case 2:
+                    searchJobs();
+                    break;
+                case 3:
+                    applyForJob();
+                    break;
+                case 4:
+                    viewApplications();
+                    break;
+                case 5:
+                    System.out.println("Thank you!");
+                    break;
+                default:
+                    System.out.println("Invalid choice!");
+            }
+        } while (choice != 5);
+
+        sc.close();
+    }
+
+    static void viewJobs() {
+        for (Job job : jobs) {
+            job.display();
+        }
+    }
+
+    static void searchJobs() {
+        System.out.print("Enter job title to search: ");
+        String keyword = sc.nextLine().trim();
+
+        boolean found = false;
+
+        for (Job job : jobs) {
+            if (job.title.toLowerCase()
+                    .contains(keyword.toLowerCase())) {
+                job.display();
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println("No matching jobs found.");
+        }
+    }
+
+    static void applyForJob() {
+        viewJobs();
+
+        System.out.print("Enter Job ID: ");
+        if (!sc.hasNextInt()) {
+            System.out.println("Invalid Job ID.");
+            sc.nextLine();
+            return;
+        }
+
+        int id = sc.nextInt();
+        sc.nextLine();
+
+        Job selectedJob = null;
+
+        for (Job job : jobs) {
+            if (job.id == id) {
+                selectedJob = job;
+                break;
+            }
+        }
+
+        if (selectedJob == null) {
+            System.out.println("Job not found!");
+            return;
+        }
+
+        System.out.print("Enter your name: ");
+        String name = sc.nextLine().trim();
+
+        if (name.isEmpty()) {
+            System.out.println("Name cannot be empty.");
+            return;
+        }
+
+        for (JobApplication app : applications) {
+            if (app.studentName.equalsIgnoreCase(name)
+                    && app.jobId == id) {
+                System.out.println("You have already applied.");
+                return;
+            }
+        }
+
+        applications.add(new JobApplication(name, id));
+        System.out.println("Application submitted successfully!");
+    }
+
+    static void viewApplications() {
+        System.out.print("Enter your name: ");
+        String name = sc.nextLine().trim();
+
+        boolean found = false;
+
+        for (JobApplication app : applications) {
+            if (app.studentName.equalsIgnoreCase(name)) {
+                System.out.println("Student: " + app.studentName);
+                System.out.println("Job ID: " + app.jobId);
+                System.out.println("-------------------------");
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println("No applications found.");
+        }
+    }
+}
